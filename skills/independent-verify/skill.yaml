@@ -1,0 +1,5 @@
+name: independent-verify
+title: Independent Verify
+description: Use when verifying a proposed skill, method, or memory change before it lands. The verifier is never the proposal author.
+category: Work and knowledge
+include_in_prompt: false

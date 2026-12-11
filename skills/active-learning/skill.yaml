@@ -1,0 +1,5 @@
+name: active-learning
+title: Active Learning
+description: Use when a task is stuck, the result does not match, or the agent is about to lower the bar, say it cannot be done, ask the user to pay, or ask for information that can be found independently. Check memory first, search for a method when none applies, apply verified low-risk improvements autonomously, and record methods that work.
+category: Work and knowledge
+include_in_prompt: false
