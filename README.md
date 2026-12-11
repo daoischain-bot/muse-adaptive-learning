@@ -142,6 +142,22 @@ Run the skill curator. Archive stale managed skills, never delete, and show the 
 
 Active learning should trigger automatically when work gets stuck, provided the routing rules from `templates/AGENTS-snippet.md` are present in `AGENTS.md`.
 
+## Activation model
+
+Installing the skills does not create a background process by itself.
+
+- **During work:** `active-learning` activates through the `AGENTS.md` routing rules when a task gets stuck or the result does not match.
+- **After work:** `session-review`, `independent-verify`, and `skill-curator` run when the user asks, when the agent runs them after a finished work segment, or when a scheduled job invokes them.
+- **Weekly automation:** create a recurring scheduled task if you want review and curation to happen without asking each time. A weekly job should review the last seven days, verify proposals independently, apply verified low-risk changes, update the ledger, archive stale managed skills without deleting them, and report what changed.
+
+Example weekly instruction:
+
+```text
+Every Sunday evening, run Muse Adaptive Learning for the last seven days. Review finished work, verify each proposal independently, apply verified low-risk changes, update the ledger, run the skill curator without deleting anything, and report the result.
+```
+
+Without a schedule or an explicit request, session review and curation do not run in the background.
+
 ## Ledger
 
 The ledger is a local SQLite database that records proposals, verdicts, installs, archives, restores, and usage.
