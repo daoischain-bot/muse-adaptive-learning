@@ -21,7 +21,7 @@ Verified low-risk improvements to the agent's own skills, memory, methods, or wo
 3. Send every staged proposal to `independent-verify`. The author never verifies their own proposal.
 4. Apply verified proposals with confidence 4 or 5. Candidate proposals may be revised and re-verified once. Rejected and blocked proposals do not land.
 5. Record proposals, verdicts, installs, archives, and restores in the ledger.
-6. Run `skill-curator` weekly or on demand. Archive stale managed skills, never delete them automatically.
+6. Run `skill-curator` when opportunistic maintenance is due, on the optional weekly backup schedule, or on demand. Archive stale managed skills, never delete them automatically.
 7. Report what changed, what was rejected or blocked, and what to check next time.
 
 ## Budgets
@@ -30,3 +30,20 @@ Verified low-risk improvements to the agent's own skills, memory, methods, or wo
 - Max 3 review rounds per review.
 - One lesson lives in exactly one place: memory for facts, methods for proven procedures, skills for reusable class-level workflows.
 - Patch an existing skill before creating a new one.
+
+## Watermark, snapshot, and usage tracking
+
+- Before a scheduled review, read the watermark with `python3 <repo>/tools/ledger.py watermark get --db <ledger> --key weekly-review`. Review only work after that watermark. After a successful review, set the watermark to the review end time and reviewed source range.
+- Before applying a verified change, snapshot the target with `python3 <repo>/tools/snapshot.py create --id <proposal-id> --target <path>`. Record author, verifier, target path, before and after hashes, source session, fingerprint, and snapshot path in the ledger.
+- If an applied change regresses behavior, restore it with `python3 <repo>/tools/snapshot.py restore --snapshot <snapshot-path> --target <path>` and record the rollback in the ledger.
+- Record every use of a learned skill or method with `python3 <repo>/tools/ledger.py use --db <ledger> --id <id> --outcome success|failure`.
+
+## Opportunistic maintenance during chat
+
+Maintenance runs automatically during chat, not only on a schedule. On the first substantive task of the day and after a finished work segment, check `python3 <repo>/tools/maintenance.py check --db <ledger>`. If maintenance is not due, do nothing. If it is due, finish the user's main task first, then follow these steps exactly:
+
+1. Claim maintenance and save the returned owner token: `python3 <repo>/tools/maintenance.py claim --db <ledger>`
+2. Run session review, independent verification, curator, and ledger updates.
+3. Finish with `python3 <repo>/tools/maintenance.py mark-done --db <ledger> --source-range <reviewed-range> --owner-token <claim-owner-token>`
+
+A weekly scheduled task is optional backup for periods without chat. Replace `<repo>` with the clone path, `<ledger>` with the ledger path, and `<skills-archive>` with the archive directory beside the installed skills.

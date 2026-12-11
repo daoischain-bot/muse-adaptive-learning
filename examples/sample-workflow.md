@@ -2,7 +2,7 @@
 
 ## During work
 
-A research task fails because the first search channel returns stale posts. Active learning checks memory, finds no proven method, searches official docs and project issues, tries a second channel, verifies fresh results, and records the working method with use count 1.
+A research task fails because the first search channel returns stale posts. Active learning checks memory, finds no proven method, searches official docs and project issues, tries a second channel, verifies fresh results, and records the working method with 1 successful use and 0 failed uses.
 
 ## After work
 
@@ -12,4 +12,4 @@ Independent verify re-runs the evidence, confirms the patch is general and corre
 
 ## Later
 
-The method succeeds 5 times and improves twice. Method memory upgrades it into a standalone skill, registers the route, verifies discovery, and replaces the method entry with a one-line index.
+The method succeeds 5 times, improves twice, and keeps a success rate of at least 80 percent. Method memory upgrades it into a standalone skill, registers the route, verifies discovery, and replaces the method entry with a one-line index.

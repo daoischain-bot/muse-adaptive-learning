@@ -1,5 +1,5 @@
 name: skill-curator
 title: Skill Curator
-description: Use when running weekly or on demand to track skill usage, mark stale skills, archive long-unused managed skills, and show the ledger.
+description: Use when opportunistic maintenance is due, on a weekly backup schedule, or on demand to track skill usage, mark stale skills, archive long-unused managed skills, and show the ledger.
 category: Work and knowledge
 include_in_prompt: false

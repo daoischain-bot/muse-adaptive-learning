@@ -42,3 +42,9 @@ Each proposal records name, action, evidence with exact quotes or commands, befo
 - Unresolved failures dressed up as a workflow.
 - Facts that belong in memory when the proposal is a skill, or procedures that belong in a skill when the proposal is memory.
 - Anything the evidence does not support.
+
+## Watermark and fingerprint
+
+- Start from the stored review watermark when one exists. Do not re-review sessions already covered by the watermark unless the user asks for a full review.
+- Every proposal carries a fingerprint from kind, normalized title, and target path. Check the ledger for the same fingerprint before staging a duplicate.
+- Record the source session or message range for every proposal.

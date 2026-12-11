@@ -9,7 +9,9 @@ Maintained by Muse Adaptive Learning. Record only methods that actually worked.
 - **Solution / repo**: <owner/repo or interface address>
 - **Use**: <key commands or steps>
 - **Limits**: <license, cost, rate limits, permissions>
-- **Uses**: 1
+- **Successful uses**: 1
+- **Failed uses**: 0
+- **Success rate**: 100%
 - **Improvements**: 0
 - **Last updated**: YYYY-MM-DD
 

@@ -25,3 +25,7 @@ The author proposes, the verifier judges, and verified low-risk changes land aut
 - `blocked`: evidence or target is missing. Name what is missing.
 
 Every verdict ships with a proof capsule: proposal, evidence as run, result, verdict, confidence, and ledger row id. A verdict without a proof capsule is blocked.
+
+## Audit fields
+
+A verified verdict records author, verifier, target path, before hash, after hash when known, source session, fingerprint, and snapshot path. The ledger rejects verified rows when author and verifier match.

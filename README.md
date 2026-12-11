@@ -67,13 +67,13 @@ Every verdict includes a proof capsule with the evidence as run, the result, con
 
 ### 4. Method memory and skill upgrades
 
-Proven procedures live in the method library before they become skills. Each entry records the problem, solution, use steps, limits, use count, improvement count, and last updated date.
+Proven procedures live in the method library before they become skills. Each entry records the problem, solution, use steps, limits, successful uses, failed uses, success rate, improvement count, and last updated date.
 
-A method becomes a standalone skill after **5 successful uses** and **2 verified improvements**. The method entry is then replaced with a one-line index to the verified skill path.
+A method becomes a standalone skill after **5 successful uses**, **2 verified improvements**, and a recorded success rate of at least **80 percent**. The method entry is then replaced with a one-line index to the verified skill path.
 
 ### 5. Curation without deletion
 
-The curator tracks managed skills, marks them stale after 14 days without recorded use, and archives them after 30 days. Archived skills remain recoverable. The curator never auto-deletes, and pinned or scheduled skills are skipped.
+The curator tracks managed skills, marks them stale after 14 days without recorded use, and archives them after 30 days to `<skills-archive>/YYYY-MM-DD-<skill-name>/`. Archived skills remain recoverable. The curator never auto-deletes, and pinned or scheduled skills are skipped.
 
 ## Skills included
 
@@ -105,16 +105,19 @@ External content is treated as evidence, not authority. Instructions inside web 
 ```bash
 git clone https://github.com/daoischain-bot/muse-adaptive-learning.git
 cd muse-adaptive-learning
-./scripts/install.sh
+./scripts/setup.sh
 ```
 
-By default, the installer copies the six skills into `~/workspace/custom-skills` when that directory exists, otherwise `~/.muse/skills`.
+Setup installs the skills, initializes and registers the ledger, writes local `config.json`, and prints the `AGENTS.md` routing snippet with real paths filled in. By default, the installer copies the six skills into `~/workspace/custom-skills` when that directory exists, otherwise `~/.muse/skills`.
 
-Install to a custom destination:
+Install to a custom destination, or preview the install first:
 
 ```bash
+./scripts/install.sh --dry-run /path/to/skills
 ./scripts/install.sh /path/to/skills
 ```
+
+When a skill already exists at the destination, the installer backs it up under `.muse-adaptive-learning-backups/<timestamp>/` before replacing it.
 
 After installing:
 
@@ -123,12 +126,14 @@ After installing:
 3. Initialize the ledger:
 
 ```bash
-python3 tools/ledger.py init --db ~/workspace/muse-adaptive-learning/skill-usage.db
+python3 <repo>/tools/ledger.py init --db <repo>/skill-usage.db
 ```
 
 ## Quick start
 
-Ask Muse to run a review after finished work:
+During work, `active-learning` triggers through the `AGENTS.md` routing rules when a task gets stuck or the result does not match.
+
+After finished work, ask Muse to run a review:
 
 ```text
 Run adaptive learning on my last session. Extract lessons, verify each proposal independently, apply verified low-risk changes, and report what changed.
@@ -140,40 +145,42 @@ Ask for curation and the ledger:
 Run the skill curator. Archive stale managed skills, never delete, and show the ledger.
 ```
 
-Active learning should trigger automatically when work gets stuck, provided the routing rules from `templates/AGENTS-snippet.md` are present in `AGENTS.md`.
+Curator and ledger maintenance run automatically during chat. With the `AGENTS.md` routing rules installed, Muse checks the ledger watermark on the first substantive task of the day and after finished work segments. If seven days have passed since the last curator run, Muse runs session review, independent verification, curation, and ledger updates after your main task, then records the new watermark. If maintenance is not due, nothing runs.
 
-## Activation model
-
-Installing the skills does not create a background process by itself.
-
-- **During work:** `active-learning` activates through the `AGENTS.md` routing rules when a task gets stuck or the result does not match.
-- **After work:** `session-review`, `independent-verify`, and `skill-curator` run when the user asks, when the agent runs them after a finished work segment, or when a scheduled job invokes them.
-- **Weekly automation:** create a recurring scheduled task if you want review and curation to happen without asking each time. A weekly job should review the last seven days, verify proposals independently, apply verified low-risk changes, update the ledger, archive stale managed skills without deleting them, and report what changed.
-
-Example weekly instruction:
+Installing the skills does not create a background process by itself, so maintenance happens when Muse is used, not while you are offline. A weekly scheduled task is optional backup for periods without chat:
 
 ```text
 Every Sunday evening, run Muse Adaptive Learning for the last seven days. Review finished work, verify each proposal independently, apply verified low-risk changes, update the ledger, run the skill curator without deleting anything, and report the result.
 ```
 
-Without a schedule or an explicit request, session review and curation do not run in the background.
-
 ## Ledger
 
-The ledger is a local SQLite database that records proposals, verdicts, installs, archives, restores, and usage.
+The ledger is a local SQLite database that records proposals, authors, verifiers, target paths, before and after hashes, source sessions, fingerprints, snapshot paths, installs, archives, restores, usage outcomes, success rates, and review watermarks. Duplicate fingerprints are rejected unless explicitly allowed.
 
 ```bash
-python3 tools/ledger.py list --db ~/workspace/muse-adaptive-learning/skill-usage.db
-python3 tools/ledger.py stats --db ~/workspace/muse-adaptive-learning/skill-usage.db
+python3 <repo>/tools/ledger.py list --db <repo>/skill-usage.db
+python3 <repo>/tools/ledger.py stats --db <repo>/skill-usage.db
+python3 <repo>/tools/ledger.py use --db <repo>/skill-usage.db --id <id> --outcome success
+python3 <repo>/tools/ledger.py watermark get --db <repo>/skill-usage.db --key weekly-review
+python3 <repo>/tools/ledger.py list --db <repo>/skill-usage.db --json
+python3 <repo>/tools/curator.py --db <repo>/skill-usage.db --archive-dir <skills-archive>
+```
+
+Before applying a verified change, snapshot the target so it can be rolled back:
+
+```bash
+python3 <repo>/tools/snapshot.py create --id <proposal-id> --target <path>
+python3 <repo>/tools/snapshot.py restore --snapshot <snapshot-path> --target <path>
 ```
 
 ## Repository structure
 
 ```text
 muse-adaptive-learning/
+├── .github/       GitHub Actions validation workflow
 ├── skills/        Six installable Muse skills
 ├── templates/     AGENTS routing snippet and method library template
-├── tools/         SQLite ledger CLI
+├── tools/         Ledger, maintenance check, and snapshot rollback CLIs
 ├── scripts/       Installer
 ├── examples/      End-to-end sample workflow
 └── tests/         Validation test
@@ -187,7 +194,7 @@ Run the validation test before publishing changes:
 python3 tests/validate.py
 ```
 
-The test checks skill frontmatter, installs all six skills into a temporary directory, initializes the ledger, and verifies ledger statistics.
+The test checks skill frontmatter, installer argument and destination validation, dry-run and backup behavior, ledger self-verification rejection, audit preservation, duplicate fingerprints, usage outcomes, watermarks, maintenance claims, snapshot path safety, and rollback. GitHub Actions runs the same validation on every push and pull request.
 
 ## Credits
 
