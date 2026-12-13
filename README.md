@@ -46,9 +46,17 @@ When a task is stuck, the result does not match, or the agent is about to lower 
 5. Apply a verified low-risk method and check the result against the requested scope.
 6. Record only methods that actually worked.
 
+External skills go through a discovery gate: inventory existing skills first, read the candidate `SKILL.md` and every script before installing, never blind-install scripts, prefer a read-only trial or use-without-install, record provenance (repo, commit, hash, license, permissions) in ledger evidence, and treat updates as diff reviews.
+
+Repeated failures are captured immediately as pitfalls, not left for session review. Check the `## Pitfalls` section of the method library together with proven methods. Capture only non-transient failures that repeat or user corrections, dedupe first, and record symptom, cause (which may be unknown), avoid-rule, and date. A repeated pitfall triggers session review after the current segment finishes.
+
 ### 2. Session review after work
 
+A finished work segment is one complete, verified result delivered to the user, such as a rendered video sent for review, a bug fix with passing tests reported, or a provider registration with a proven working key. It also ends when the user says stop, approves the result, or changes topic. It is not every message or tool call. User corrections mid-segment are captured as pitfalls immediately, without waiting for the segment to end.
+
 After a session or work segment finishes, session review extracts reusable lessons from evidence: corrections, successful techniques, stale skill instructions, repeated mistakes, and methods discovered by active learning.
+
+New mechanisms can run as trials recorded in ledger evidence with the exact format `trial: scope=...; judge_by=YYYY-MM-DD; metric=...`. Effectiveness is reviewed during the 7-day maintenance; zero use is not failure for non-skill mechanisms, and retiring a mechanism means archiving it by type, never deleting it. Trial records are a review format, not an automatically parsed enforcement system.
 
 Every proposal passes a coexistence check first. If an existing skill already covers the lesson, the proposal patches that skill instead of creating a duplicate. New skills are class-level, not one-off task stories.
 
@@ -65,7 +73,19 @@ The proposal author never verifies their own work. The verifier re-runs the evid
 
 Every verdict includes a proof capsule with the evidence as run, the result, confidence, and ledger reference.
 
-### 4. Method memory and skill upgrades
+### 4. Method memory, lifecycle, and recall
+
+Methods carry a status of exactly `active`, `superseded`, or `archived`, plus evidence, use counts, and last updated date. Hard expiry signals (a superseding user correction, a tool or repo verified gone, two failed reuses since the last success or improvement, or a passed expiry date) move an entry under `## Archived` with a superseded-by pointer; archived entries are preserved and never deleted without the user's explicit confirmation. Soft signals (90 days stale, success rate below 50 percent across at least 4 outcomes, or a conflicting entry) flag an active entry for review with the caveat stated. In a conflict the newer verified entry wins over an unverified or older unverified entry; if both are verified, both are flagged instead of auto-resolved. Unverified notes never supersede verified methods.
+
+`tools/recall.py` is a deterministic, offline, methods-first recall over the method library and memory notes: exact entity matches (backtick terms, paths, tags) dominate recency decay, archived and superseded entries are excluded by default, and output is bounded snippets. It is a local fallback and does not replace memory search.
+
+```bash
+python3 <repo>/tools/recall.py "ssstik" --json
+python3 <repo>/tools/doctor.py
+python3 <repo>/tools/doctor.py --strict
+python3 <repo>/tools/maintenance.py check --db <repo>/skill-usage.db
+```
+
 
 Proven procedures live in the method library before they become skills. Each entry records the problem, solution, use steps, limits, successful uses, failed uses, success rate, improvement count, and last updated date.
 
@@ -73,17 +93,17 @@ A method becomes a standalone skill after **5 successful uses**, **2 verified im
 
 ### 5. Curation without deletion
 
-The curator tracks managed skills, marks them stale after 14 days without recorded use, and archives them after 30 days to `<skills-archive>/YYYY-MM-DD-<skill-name>/`. Archived skills remain recoverable. The curator never auto-deletes, and pinned or scheduled skills are skipped.
+Lifecycle signals other than staleness are agent procedure, not automated enforcement. The curator tool reports candidates; the curator tracks managed skills, marks them stale after 14 days without recorded use, and archives them after 30 days to `<skills-archive>/YYYY-MM-DD-<skill-name>/`. Archived skills remain recoverable. The curator never auto-deletes, and pinned or scheduled skills are skipped.
 
 ## Skills included
 
 | Skill | Responsibility |
 | --- | --- |
 | `adaptive-learning-orchestrator` | Runs the full system, owns budgets, ledger, and reporting. |
-| `active-learning` | Finds and applies a method when work gets stuck. |
-| `session-review` | Extracts reusable lessons from finished work. |
+| `active-learning` | Finds and applies a method when work gets stuck; gates external skill discovery and captures repeated pitfalls. |
+| `session-review` | Extracts reusable lessons from finished work; reviews mechanism trials for effectiveness. |
 | `independent-verify` | Verifies proposals with a separate role and proof capsule. |
-| `method-memory` | Records proven methods and upgrades mature methods into skills. |
+| `method-memory` | Records proven methods, runs the lifecycle (active, superseded, archived), and upgrades mature methods into skills. |
 | `skill-curator` | Marks stale skills and archives long-unused managed skills. |
 
 ## Autonomy and safety
@@ -145,7 +165,7 @@ Ask for curation and the ledger:
 Run the skill curator. Archive stale managed skills, never delete, and show the ledger.
 ```
 
-Curator and ledger maintenance run automatically during chat. With the `AGENTS.md` routing rules installed, Muse checks the ledger watermark on the first substantive task of the day and after finished work segments. If seven days have passed since the last curator run, Muse runs session review, independent verification, curation, and ledger updates after your main task, then records the new watermark. If maintenance is not due, nothing runs.
+Curator and ledger maintenance run automatically during chat. With the `AGENTS.md` routing rules installed, Muse checks the ledger watermark on the first substantive task of the day and after finished work segments. If seven days have passed since the last curator run, Muse runs session review, independent verification, mechanism effectiveness review, curation, a doctor health check, and ledger updates after your main task, then records the new watermark. If maintenance is not due, nothing runs.
 
 Installing the skills does not create a background process by itself, so maintenance happens when Muse is used, not while you are offline. A weekly scheduled task is optional backup for periods without chat:
 
@@ -155,7 +175,7 @@ Every Sunday evening, run Muse Adaptive Learning for the last seven days. Review
 
 ## Ledger
 
-The ledger is a local SQLite database that records proposals, authors, verifiers, target paths, before and after hashes, source sessions, fingerprints, snapshot paths, installs, archives, restores, usage outcomes, success rates, and review watermarks. Duplicate fingerprints are rejected unless explicitly allowed.
+The ledger is a local SQLite database that records proposals, authors, verifiers, target paths, before and after hashes, source sessions, fingerprints, snapshot paths, installs, archives, restores, usage outcomes, success rates, and review watermarks. Duplicate fingerprints are rejected unless explicitly allowed. The evidence field also carries external skill provenance and mechanism trial records. Audit fields use absolute paths only: before-hash is the snapshot manifest digest, after-hash is the target digest after the edit, and a missing after-hash is left blank rather than reconstructed. Doctor warns on verified entries missing audit fields and fails under `--strict`; missing ledger or config are warnings by default because a partial install may be legitimate, while explicitly passed missing paths always fail.
 
 ```bash
 python3 <repo>/tools/ledger.py list --db <repo>/skill-usage.db
@@ -180,7 +200,7 @@ muse-adaptive-learning/
 ├── .github/       GitHub Actions validation workflow
 ├── skills/        Six installable Muse skills
 ├── templates/     AGENTS routing snippet and method library template
-├── tools/         Ledger, maintenance check, and snapshot rollback CLIs
+├── tools/         Ledger, maintenance, curator, snapshot rollback, doctor, and recall CLIs (`ledger.py`, `maintenance.py`, `curator.py`, `snapshot.py`, `doctor.py`, `recall.py`)
 ├── scripts/       Installer
 ├── examples/      End-to-end sample workflow
 └── tests/         Validation test
@@ -194,7 +214,7 @@ Run the validation test before publishing changes:
 python3 tests/validate.py
 ```
 
-The test checks skill frontmatter, installer argument and destination validation, dry-run and backup behavior, ledger self-verification rejection, audit preservation, duplicate fingerprints, usage outcomes, watermarks, maintenance claims, snapshot path safety, and rollback. GitHub Actions runs the same validation on every push and pull request.
+The test checks skill frontmatter, doctor duplicate-heading warnings with case and whitespace normalization, frontmatter body-bypass regression, doctor structural-failure exit codes, duplicate frontmatter keys, internal-whitespace duplicate headings, strict and explicit-missing-path failures, recall entity ranking and archived exclusion, every tool documented in this README, installer argument and destination validation, dry-run and backup behavior, ledger self-verification rejection, audit preservation, duplicate fingerprints, usage outcomes, watermarks, maintenance claims, snapshot path safety, and rollback. GitHub Actions runs the same validation on every push and pull request.
 
 ## Credits
 

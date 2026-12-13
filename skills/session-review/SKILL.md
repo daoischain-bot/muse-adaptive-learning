@@ -1,6 +1,6 @@
 ---
 name: session-review
-description: Use when reviewing after a finished session or work segment to extract reusable lessons and stage verified skill, method, or memory changes.
+description: Use when reviewing after a finished session or work segment to extract reusable lessons, review mechanism trials, and stage verified skill, method, or memory changes.
 ---
 
 # Session review
@@ -48,3 +48,9 @@ Each proposal records name, action, evidence with exact quotes or commands, befo
 - Start from the stored review watermark when one exists. Do not re-review sessions already covered by the watermark unless the user asks for a full review.
 - Every proposal carries a fingerprint from kind, normalized title, and target path. Check the ledger for the same fingerprint before staging a duplicate.
 - Record the source session or message range for every proposal.
+
+## Mechanism trials and effectiveness
+
+A mechanism is a standing rule, skill, or tool in the adaptive system. When adopting an external mechanism, create its trial record at adoption in ledger evidence with exact format `trial: scope=...; judge_by=YYYY-MM-DD; metric=...`, checked at the next session review. At the 7-day maintenance, review mechanisms by ledger use/success/failure and curator stale data; decide keep, consolidate, or retire. Zero recorded use is not failure for non-skill mechanisms, since use counts exist only where recorded. Retire means archive by type: skill folders via skill-curator, standing rules moved to an archived note with date, tools left in place but unrouted; never delete. Before delivery, self-check against independent-verify criteria; self-check never substitutes for independent verification.
+
+A finished work segment is one complete, verified result delivered to the user, or the user saying stop, approving the result, or changing topic. It is not every message or tool call.

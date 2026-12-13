@@ -1,5 +1,5 @@
 name: session-review
 title: Session Review
-description: Use when reviewing after a finished session or work segment to extract reusable lessons and stage verified skill, method, or memory changes.
+description: Use when reviewing after a finished session or work segment to extract reusable lessons, review mechanism trials, and stage verified skill, method, or memory changes.
 category: Work and knowledge
 include_in_prompt: false

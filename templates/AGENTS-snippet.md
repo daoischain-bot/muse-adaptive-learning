@@ -11,3 +11,12 @@ Replace `<repo>` with the absolute path where you cloned Muse Adaptive Learning,
 - Scheduled reviews read and update the ledger watermark so reviewed sessions are not processed again.
 - Snapshot targets before applying verified changes, record author, verifier, hashes, source session, fingerprint, and snapshot path in the ledger, and record success or failure every time a learned skill or method is reused.
 - Archive stale managed skills to `<skills-archive>/YYYY-MM-DD-<skill-name>/`, never auto-delete.
+- External skills: inventory first, read SKILL.md and every script, never blind-install, trial read-only, record provenance.
+- Check `## Pitfalls` with proven methods; capture repeated non-transient failures and user corrections immediately.
+- Mechanism trials use ledger evidence `trial: scope=...; judge_by=YYYY-MM-DD; metric=...` and are reviewed at maintenance.
+- Run `python3 <repo>/tools/doctor.py` as the read-only health check during maintenance.
+- Method lifecycle: status is active, superseded, or archived; hard expiry archives with a superseded-by pointer, soft signals flag for review, never delete archived entries without user confirmation.
+- Recall proven methods offline with `python3 <repo>/tools/recall.py "<query>"`; archived entries are excluded by default. It does not replace memory search.
+- Ledger audit: absolute paths, before-hash from snapshot manifest, after-hash after edit, never reconstruct a missing after-hash.
+
+A finished work segment is one complete, verified result delivered to the user, or the user saying stop, approving the result, or changing topic. It is not every message or tool call.

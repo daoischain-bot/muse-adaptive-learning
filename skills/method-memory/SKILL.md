@@ -1,6 +1,6 @@
 ---
 name: method-memory
-description: Use when recording, reusing, improving, or upgrading a proven method from active learning.
+description: Use when recording, reusing, improving, recalling, or upgrading a proven method, and when applying method lifecycle, conflict, superseded, and archive rules.
 ---
 
 # Method memory
@@ -22,3 +22,29 @@ When a method reaches 5 successful uses, 2 verified improvements, and a recorded
 ## Effectiveness
 
 Track successful uses, failed uses, success rate, and last failure. Upgrade requires at least 5 successful uses, at least 2 verified improvements, and a success rate of at least 80 percent across recorded outcomes.
+
+## Lifecycle
+
+Status is exactly one of `active`, `superseded`, or `archived`. A soft-signal
+flag is a caveat on an active entry, not a status value.
+
+A verified entry has evidence (a run, checked file, passing test, or
+user-confirmed correction), successful and failed use counts, improvement
+count, status, and last updated date. Unverified notes never supersede a
+verified entry.
+
+Hard expiry signals move an entry to `## Archived` as a `###` subheading
+with a `Superseded-by:` pointer when one exists: a user correction that
+supersedes its scope, a tool or repo verified gone after an actual check,
+two failed reuses since the last success or improvement, or an explicit
+expiry date that has passed. Archived entries are preserved and are never
+deleted without the user's explicit confirmation.
+
+Soft signals flag an active entry for review while keeping it usable with
+the caveat stated: 90 days without update, success rate below 50 percent
+across at least 4 outcomes, or a conflicting entry. In a conflict, the
+newer verified entry wins and the older is marked superseded; if both are
+verified or neither is, flag both instead of auto-resolving.
+
+Recall with `tools/recall.py` excludes archived and superseded entries by
+default, so expired methods are not resurrected.

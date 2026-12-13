@@ -13,3 +13,9 @@ Independent verify re-runs the evidence, confirms the patch is general and corre
 ## Later
 
 The method succeeds 5 times, improves twice, and keeps a success rate of at least 80 percent. Method memory upgrades it into a standalone skill, registers the route, verifies discovery, and replaces the method entry with a one-line index.
+
+External skill example: inventory existing skills, read the candidate skill and scripts, trial it read-only, then record repo, commit, hash, license, and permissions as provenance before any install. A repeated failure is captured under `## Pitfalls` with symptom, cause, avoid-rule, and date. A new mechanism runs as a trial with a judge-by date and metric, reviewed at the next maintenance together with the doctor health check.
+
+Lifecycle example: a method superseded by a user correction moves under `## Archived` with a superseded-by pointer and stays preserved; recall excludes it by default, so the replacement method ranks first.
+
+A finished work segment is one complete, verified result delivered to the user, or the user saying stop, approving the result, or changing topic. It is not every message or tool call.

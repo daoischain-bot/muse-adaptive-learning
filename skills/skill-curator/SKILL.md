@@ -40,3 +40,5 @@ Maintenance runs automatically during chat, not only on a schedule. On the first
 3. Finish with `python3 <repo>/tools/maintenance.py mark-done --db <ledger> --source-range <reviewed-range> --owner-token <claim-owner-token>`
 
 A weekly scheduled task is optional backup for periods without chat. Replace `<repo>` with the clone path, `<ledger>` with the ledger path, and `<skills-archive>` with the archive directory beside the installed skills.
+
+A finished work segment is one complete, verified result delivered to the user, or the user saying stop, approving the result, or changing topic. It is not every message or tool call.

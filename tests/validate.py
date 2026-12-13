@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
+import json
 import subprocess
 import tempfile
 
@@ -183,4 +184,128 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["python3", str(root / "tools/snapshot.py"), "restore", "--snapshot", snap_out, "--target", str(dir_target)], check=True)
     assert (dir_target / "a.txt").read_text() == "old"
 
-print("validate ok: 6 skills, installer backup/dry-run, ledger audit/dedupe/outcomes/watermark, snapshot rollback, opportunistic maintenance")
+with tempfile.TemporaryDirectory() as tmp:
+    tmp_path = Path(tmp)
+    methods = tmp_path / "methods.md"
+    methods.write_text("## Alpha\n- Last updated: 2026-12-12\n## Alpha\n- Last updated: YYYY-MM-DD\n")
+    doctor = subprocess.run(
+        ["python3", str(root / "tools/doctor.py"), "--methods", str(methods),
+         ],
+        capture_output=True, text=True)
+    assert doctor.returncode == 0, doctor.stdout + doctor.stderr
+    assert "duplicate method heading x2: Alpha" in doctor.stdout, doctor.stdout
+    assert "0 failures" in doctor.stdout, doctor.stdout
+
+    # Regression: duplicate detection trims whitespace and case-folds.
+    methods.write_text("## Alpha \n## alpha\n## ALPHA\n")
+    doctor = subprocess.run(
+        ["python3", str(root / "tools/doctor.py"), "--methods", str(methods),
+         ],
+        capture_output=True, text=True)
+    assert "duplicate method heading x3" in doctor.stdout, doctor.stdout
+
+    # Regression: frontmatter strings in the body cannot bypass a bad
+    # frontmatter name; structural failure must exit 1.
+    evil_repo = tmp_path / "evil-repo"
+    for skill in skills:
+        dest = evil_repo / "skills" / skill.name
+        dest.mkdir(parents=True)
+        if skill.name == "active-learning":
+            (dest / "SKILL.md").write_text(
+                "---\nname: evil\ndescription: whatever\n---\n"
+                "name: active-learning\n"
+                "description: Use when testing bypass\n")
+        else:
+            (dest / "SKILL.md").write_text((skill / "SKILL.md").read_text())
+    doctor = subprocess.run(
+        ["python3", str(root / "tools/doctor.py"), "--repo", str(evil_repo),
+         "--methods", str(methods),
+         ],
+        capture_output=True, text=True)
+    assert doctor.returncode == 1, doctor.stdout + doctor.stderr
+    assert "bad frontmatter" in doctor.stdout, doctor.stdout
+
+
+    # Regression (full optimization): duplicate frontmatter keys fail,
+    # internal-whitespace duplicate headings warn, --strict and explicit
+    # missing paths fail, recall ranks exact entity over recency and
+    # demotes archived entries, every tool is documented in README.
+    methods.write_text("## Alpha  Beta\n## Alpha Beta\n## Alpha\tBeta\n")
+    doctor = subprocess.run(
+        ["python3", str(root / "tools/doctor.py"), "--methods", str(methods)],
+        capture_output=True, text=True)
+    assert "duplicate method heading x3" in doctor.stdout, doctor.stdout
+
+    dup_repo = tmp_path / "dup-repo"
+    for skill in skills:
+        dest = dup_repo / "skills" / skill.name
+        dest.mkdir(parents=True)
+        if skill.name == "active-learning":
+            (dest / "SKILL.md").write_text(
+                "---\nname: evil\nname: active-learning\n"
+                "description: Use when testing duplicate keys\n---\nbody\n")
+        else:
+            (dest / "SKILL.md").write_text((skill / "SKILL.md").read_text())
+    doctor = subprocess.run(
+        ["python3", str(root / "tools/doctor.py"), "--repo", str(dup_repo),
+         "--methods", str(methods)],
+        capture_output=True, text=True)
+    assert doctor.returncode == 1, doctor.stdout + doctor.stderr
+    assert "duplicate frontmatter" in doctor.stdout, doctor.stdout
+
+    doctor = subprocess.run(
+        ["python3", str(root / "tools/doctor.py"), "--repo", str(root),
+         "--methods", str(methods), "--db", str(tmp_path / "missing.db")],
+        capture_output=True, text=True)
+    assert doctor.returncode == 1, doctor.stdout + doctor.stderr
+
+    recall_methods = tmp_path / "recall-methods.md"
+    recall_methods.write_text(
+        "# Method library\n\n"
+        "## Old ssstik method\n- Use: `ssstik.io` download frames\n"
+        "- Status: active\n- Last updated: 2020-01-01\n\n"
+        "## New unrelated note\n- ssstik mentioned in passing\n"
+        "- Status: active\n- Last updated: 2026-12-13\n\n"
+        "## Archived\n\n### ssstik old way\n- Use: `ssstik.io`\n"
+        "- Status: archived\n- Last updated: 2026-12-13\n")
+    recall = subprocess.run(
+        ["python3", str(root / "tools/recall.py"), "ssstik.io",
+         "--methods", str(recall_methods), "--notes-dir", str(tmp_path), "--now", "2026-12-13", "--json"],
+        capture_output=True, text=True)
+    assert recall.returncode == 0, recall.stdout + recall.stderr
+    hits = json.loads(recall.stdout)
+    assert hits and hits[0]["heading"] == "Old ssstik method", hits
+    assert all(h["status"] != "archived" for h in hits), hits
+
+
+    # Final-review regressions: Archived section exclusion without status
+    # line, bold-label dates, strict mode, audit warning, hermetic recall.
+    recall_methods.write_text(
+        "# Method library\n\n"
+        "## Archived\n\n### `ssstik.io` old way\n"
+        "- Superseded-by: new way\n- **Last updated**: 2026-12-13\n\n"
+        "## Bold date method\n- Use: `boldtool`\n"
+        "- **Status**: active\n- **Last updated**: 2026-12-12\n")
+    recall = subprocess.run(
+        ["python3", str(root / "tools/recall.py"), "ssstik.io",
+         "--methods", str(recall_methods), "--notes-dir", str(tmp_path),
+         "--now", "2026-12-13", "--json"], capture_output=True, text=True)
+    assert json.loads(recall.stdout) == [], recall.stdout
+    recall = subprocess.run(
+        ["python3", str(root / "tools/recall.py"), "boldtool",
+         "--methods", str(recall_methods), "--notes-dir", str(tmp_path),
+         "--now", "2026-12-13", "--json"], capture_output=True, text=True)
+    hits = json.loads(recall.stdout)
+    assert hits and hits[0]["date"] == "2026-12-12", hits
+
+    strict = subprocess.run(
+        ["python3", str(root / "tools/doctor.py"), "--repo", str(tmp_path),
+         "--methods", str(recall_methods), "--strict"],
+        capture_output=True, text=True)
+    assert strict.returncode == 1, strict.stdout
+
+    readme = (root / "README.md").read_text()
+    for tool in sorted((root / "tools").glob("*.py")):
+        assert tool.name in readme, f"{tool.name} not documented in README"
+
+print("validate ok: 6 skills, installer backup/dry-run, ledger audit/dedupe/outcomes/watermark, snapshot rollback, opportunistic maintenance, doctor, recall")

@@ -1,6 +1,6 @@
 ---
 name: active-learning
-description: Use when a task is stuck, the result does not match, or the agent is about to lower the bar, say it cannot be done, ask the user to pay, or ask for information that can be found independently. Check memory first, search for a method when none applies, apply verified low-risk improvements autonomously, and record methods that work.
+description: Use when a task is stuck, the result does not match, or the agent is about to lower the bar. Check memory, methods, and pitfalls first, gate external skill discovery, search for a method when none applies, apply verified low-risk improvements autonomously, capture repeated pitfalls, and record methods that work.
 ---
 
 # Active learning
@@ -34,3 +34,11 @@ Adapted from https://github.com/shuo4476-ship-it/muse-active-learning, commit 36
 ## Usage outcomes
 
 When a recorded method or learned skill is reused, record the outcome in the ledger with `python3 <repo>/tools/ledger.py use --db <ledger> --id <id> --outcome success|failure`. A method that fails is not counted as a successful use.
+
+## External skill discovery gate
+
+Before installing any external skill: inventory installed skills first (already covered means patch or skip); read its SKILL.md and every script it would run before installing; never run an install script blind. Prefer a read-only trial or use-without-install when available. Record provenance in the ledger evidence field: source repo, commit or content hash, license, and permissions it needs. An update is a diff review plus re-verification, never a blind pull.
+
+## Pitfall capture
+
+Check the `## Pitfalls` section of `~/memory/methods.md` together with proven methods before searching. Capture a pitfall only for a non-transient repeatable failure: the same error twice, or a user correction. Transient errors are excluded. Dedupe check first, create `## Pitfalls` if absent, and record symptom, cause (or `cause: unknown`, hypothesis marked as such), avoid-rule, and date, separate from proven methods. A repeated pitfall triggers session-review after the segment finishes, not mid-task.

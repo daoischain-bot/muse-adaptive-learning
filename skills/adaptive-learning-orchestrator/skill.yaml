@@ -1,5 +1,5 @@
 name: adaptive-learning-orchestrator
 title: Adaptive Learning Orchestrator
-description: Use when running the full autonomous adaptive learning system, reviewing finished work, upgrading a proven method, or maintaining the skill library.
+description: Use when running the full autonomous adaptive learning system, reviewing finished work, upgrading a proven method, running doctor and recall, or maintaining the skill library.
 category: Work and knowledge
 include_in_prompt: false

@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- Defined finished work segment boundaries across README, skills, templates, and examples.
+
+- Method lifecycle: active, superseded, and archived statuses with hard and soft expiry signals, conflict reconciliation, and archive-never-delete.
+- `tools/recall.py`: deterministic offline recall with entity ranking over recency and archived exclusion.
+- Doctor hardening: duplicate frontmatter keys fail, internal-whitespace duplicate headings, `--strict` and explicit-missing-path failures, verified-entry audit warning.
+- Ledger audit backfill from snapshot manifests with absolute paths; missing after-hashes left blank, never reconstructed.
+
+- External skill discovery gate with inventory, script review, read-only trial, and provenance recording.
+- Immediate pitfall capture for repeated non-transient failures and user corrections.
+- Mechanism trials with judge-by dates and effectiveness review during maintenance.
+- Read-only doctor health check for skills, config, ledger, duplicate methods, and stale entries.
+
 ## 0.2.0 - 2026-12-12
 
 - Added review watermarks, full ledger audit fields, duplicate fingerprints, usage outcomes with success rates, snapshot rollback, explicit curator archive path, installer backup and dry-run, deeper validation tests, and GitHub Actions.
