@@ -21,12 +21,12 @@ assert "<skills-archive>/YYYY-MM-DD-<skill-name>/" in curator
 with tempfile.TemporaryDirectory() as tmp:
     tmp_path = Path(tmp)
     dry = subprocess.run(
-        [str(root / "scripts/install.sh"), "--dry-run", tmp],
+        ["bash", str(root / "scripts/install.sh"), "--dry-run", tmp],
         check=True, capture_output=True, text=True).stdout
     assert "dry run complete" in dry
     assert list(tmp_path.iterdir()) == []
 
-    subprocess.run([str(root / "scripts/install.sh"), tmp],
+    subprocess.run(["bash", str(root / "scripts/install.sh"), tmp],
                    check=True, capture_output=True, text=True)
     installed = sorted(p.name for p in tmp_path.iterdir()
                        if not p.name.startswith("."))
@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     marker = tmp_path / "active-learning" / "local-marker.txt"
     marker.write_text("keep me in backup")
-    subprocess.run([str(root / "scripts/install.sh"), tmp],
+    subprocess.run(["bash", str(root / "scripts/install.sh"), tmp],
                    check=True, capture_output=True, text=True)
     backups = list((tmp_path / ".muse-adaptive-learning-backups").glob(
         "*/active-learning/local-marker.txt"))
@@ -137,9 +137,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert '"due": true' in due_again, due_again
 
     # Review edge cases.
-    bad_install = subprocess.run([str(root / "scripts/install.sh"), "--bogus"], capture_output=True, text=True)
+    bad_install = subprocess.run(["bash", str(root / "scripts/install.sh"), "--bogus"], capture_output=True, text=True)
     assert bad_install.returncode != 0 and "unknown option" in bad_install.stderr
-    two_dest = subprocess.run([str(root / "scripts/install.sh"), "--dry-run", "a", "b"], capture_output=True, text=True)
+    two_dest = subprocess.run(["bash", str(root / "scripts/install.sh"), "--dry-run", "a", "b"], capture_output=True, text=True)
     assert two_dest.returncode != 0 and "only one destination" in two_dest.stderr
     escape = subprocess.run(["python3", str(root / "tools/snapshot.py"), "create", "--id", "../../escape", "--target", str(target), "--store", str(tmp_path / "snapshots")], capture_output=True, text=True)
     assert escape.returncode != 0 and "invalid snapshot id" in escape.stderr
@@ -163,15 +163,15 @@ with tempfile.TemporaryDirectory() as tmp:
     assert recursive.returncode != 0 and "inside target" in recursive.stderr
     ancestor = subprocess.run(["python3", str(root / "tools/snapshot.py"), "restore", "--snapshot", snapshot, "--target", str(Path(snapshot).parent)], capture_output=True, text=True)
     assert ancestor.returncode != 0 and "unsafe restore target" in ancestor.stderr
-    bad_ledger = subprocess.run([str(root / "scripts/install.sh"), "--ledger", "--dry-run", str(tmp_path / "partial")], capture_output=True, text=True)
+    bad_ledger = subprocess.run(["bash", str(root / "scripts/install.sh"), "--ledger", "--dry-run", str(tmp_path / "partial")], capture_output=True, text=True)
     assert bad_ledger.returncode != 0 and not (tmp_path / "partial").exists()
     wrong_owner = subprocess.run(maintenance + ["mark-done", "--db", str(db), "--now", "2026-12-19T05:00:00+07:00", "--owner-token", "wrong"], capture_output=True, text=True)
     assert wrong_owner.returncode != 0 and "owned by another run" in wrong_owner.stderr
 
     dry_ledger = tmp_path / "dry" / "ledger.db"
-    subprocess.run([str(root / "scripts/install.sh"), "--dry-run", "--ledger", str(dry_ledger), str(tmp_path / "dry-skills")], check=True, capture_output=True, text=True)
+    subprocess.run(["bash", str(root / "scripts/install.sh"), "--dry-run", "--ledger", str(dry_ledger), str(tmp_path / "dry-skills")], check=True, capture_output=True, text=True)
     assert not dry_ledger.exists() and not (tmp_path / "dry-skills").exists()
-    inside_repo = subprocess.run([str(root / "scripts/install.sh"), "--dry-run", str(root / "tools")], capture_output=True, text=True)
+    inside_repo = subprocess.run(["bash", str(root / "scripts/install.sh"), "--dry-run", str(root / "tools")], capture_output=True, text=True)
     assert inside_repo.returncode != 0 and "inside repository" in inside_repo.stderr
     json_list = subprocess.run(ledger + ["list", "--db", str(db), "--json"], check=True, capture_output=True, text=True).stdout
     assert '"managed"' in json_list and '"archive_path"' in json_list

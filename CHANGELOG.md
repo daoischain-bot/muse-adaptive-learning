@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Invoke `install.sh` and `setup.sh` through `bash` so validation and setup work when the executable bit is absent, as in connector-pushed GitHub trees.
+
 - Fixed ShellCheck SC2115 in `scripts/install.sh` (`${DEST:?}` guard on both `rm -rf` calls) so the GitHub Actions Validate workflow passes its Shellcheck step and actually runs the Python validation matrix.
 
 - Defined finished work segment boundaries across README, skills, templates, and examples.

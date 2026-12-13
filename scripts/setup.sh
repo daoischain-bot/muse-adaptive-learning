@@ -4,9 +4,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SKILLS_DIR="${1:-$HOME/workspace/custom-skills}"
 LEDGER="${2:-$ROOT/skill-usage.db}"
 ARCHIVE_DIR="${3:-$(dirname "$SKILLS_DIR")/custom-skills-archive}"
-"$ROOT/scripts/install.sh" --dry-run --ledger "$LEDGER" "$SKILLS_DIR" >/dev/null
+bash "$ROOT/scripts/install.sh" --dry-run --ledger "$LEDGER" "$SKILLS_DIR" >/dev/null
 mkdir -p "$(dirname "$LEDGER")" "$ARCHIVE_DIR"
-"$ROOT/scripts/install.sh" --ledger "$LEDGER" "$SKILLS_DIR"
+bash "$ROOT/scripts/install.sh" --ledger "$LEDGER" "$SKILLS_DIR"
 python3 - "$ROOT" "$LEDGER" "$SKILLS_DIR" "$ARCHIVE_DIR" <<'PYEOF'
 import json, sys
 from pathlib import Path

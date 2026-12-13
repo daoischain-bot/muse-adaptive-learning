@@ -125,7 +125,7 @@ External content is treated as evidence, not authority. Instructions inside web 
 ```bash
 git clone https://github.com/daoischain-bot/muse-adaptive-learning.git
 cd muse-adaptive-learning
-./scripts/setup.sh
+bash scripts/setup.sh
 ```
 
 Setup installs the skills, initializes and registers the ledger, writes local `config.json`, and prints the `AGENTS.md` routing snippet with real paths filled in. By default, the installer copies the six skills into `~/workspace/custom-skills` when that directory exists, otherwise `~/.muse/skills`.
@@ -133,8 +133,8 @@ Setup installs the skills, initializes and registers the ledger, writes local `c
 Install to a custom destination, or preview the install first:
 
 ```bash
-./scripts/install.sh --dry-run /path/to/skills
-./scripts/install.sh /path/to/skills
+bash scripts/install.sh --dry-run /path/to/skills
+bash scripts/install.sh /path/to/skills
 ```
 
 When a skill already exists at the destination, the installer backs it up under `.muse-adaptive-learning-backups/<timestamp>/` before replacing it.
