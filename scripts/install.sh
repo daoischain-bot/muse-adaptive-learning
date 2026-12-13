@@ -91,7 +91,7 @@ rollback_install() {
   status=$?
   if [ "$status" -ne 0 ] && [ "$DRY_RUN" -eq 0 ]; then
     for name in $INSTALLED_NAMES; do
-      rm -rf -- "$DEST/$name"
+      rm -rf -- "${DEST:?}/$name"
       if [ -e "$BACKUP_ROOT/$name" ]; then
         cp -r "$BACKUP_ROOT/$name" "$DEST/$name"
       fi
@@ -117,7 +117,7 @@ for skill in "$SRC"/*/; do
   fi
   INSTALLED_NAMES="$INSTALLED_NAMES $name"
   if [ -e "$DEST/$name" ] || [ -L "$DEST/$name" ]; then
-    rm -rf -- "$DEST/$name"
+    rm -rf -- "${DEST:?}/$name"
   fi
   cp -r "$skill" "$DEST/$name"
   echo "installed $name"

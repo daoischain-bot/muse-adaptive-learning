@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed ShellCheck SC2115 in `scripts/install.sh` (`${DEST:?}` guard on both `rm -rf` calls) so the GitHub Actions Validate workflow passes its Shellcheck step and actually runs the Python validation matrix.
+
 - Defined finished work segment boundaries across README, skills, templates, and examples.
 
 - Method lifecycle: active, superseded, and archived statuses with hard and soft expiry signals, conflict reconciliation, and archive-never-delete.
